@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido de Despesas - Araxá Branch</title>
+    <style>
+        :root {
+            --border-color: #333;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        h2 {
+            text-align: center;
+            font-size: 18px;
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+        .col {
+            flex: 1;
+            min-width: 250px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input[type="text"], input[type="date"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            margin-bottom: 0;
+        }
+        .checkbox-group input {
+            margin-right: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        table, th, td {
+            border: 1px solid var(--border-color);
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f9f9f9;
+        }
+        .total-row {
+            font-weight: bold;
+            text-align: right;
+        }
+        .notes {
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 20px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+        .section-title {
+            background-color: #eee;
+            padding: 8px;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .scissors {
+            text-align: center;
+            border-bottom: 2px dashed #999;
+            margin: 30px 0;
+            position: relative;
+        }
+        .scissors::after {
+            content: "✂️ Corte na linha pontilhada e destrua após o uso";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 0 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        .btn-print {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #0056b3;
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn-print:hover {
+            background-color: #004494;
+        }
+        
+        /* Estilos específicos para impressão (oculta o botão e ajusta layout) */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            .btn-print {
+                display: none;
+            }
+            input, select, textarea {
+                border: none;
+                border-bottom: 1px solid #000;
+                border-radius: 0;
+                padding: 4px 0;
+                appearance: none; /* Remove seta do select na impressão */
+            }
+            table input, table select {
+                border-bottom: none; /* Deixa a tabela mais limpa na impressão */
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Pedido de Despesas</h1>
+    <h2>Araxá Branch</h2>
+
+    <div class="checkbox-group">
+        <label><input type="radio" name="tipo" value="adiantamento"> Adiantamento</label>
+        <label><input type="radio" name="tipo" value="reembolso"> Reembolso</label>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <label>Solicitante (Nome)</label>
+            <input type="text" placeholder="Nome do solicitante">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <label>Pagar Para (Nome)</label>
+            <input type="text" placeholder="Nome do recebedor">
+        </div>
+        <div class="col">
+            <label>Endereço</label>
+            <input type="text" placeholder="Endereço completo">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <label>Propósito da Despesa (Motivo)</label>
+            <input type="text" placeholder="Descreva o motivo da despesa">
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Categoria</th>
+                <th>Montante (R$)</th>
+            </tr>
+        </thead>
+        <tbody id="expense-table">
+            <tr>
+                <td><input type="date"></td>
+                <td>
+                    <select>
+                        <option value="">Selecione uma categoria...</option>
+                        <option value="curriculo">Currículo</option>
+                        <option value="rapazes">Rapazes</option>
+                        <option value="mocas">Moças</option>
+                        <option value="escola_dominical">Escola Dominical</option>
+                        <option value="primaria">Primária</option>
+                        <option value="quorum_elderes">Quórum de Elderes</option>
+                        <option value="sociedade_socorro">Sociedade de Socorro</option>
+                        <option value="fsy">FSY</option>
+                        <option value="sumo_sacerdotes">Grupo de Sumo Sacerdotes</option>
+                        <option value="jovens_adultos">Jovens Adultos</option>
+                        <option value="administracao">Administração</option>
+                        <option value="centro_distribuicao">Custos com o Centro de Distribuição</option>
+                        <option value="varios">Vários / Outras</option>
+                    </select>
+                </td>
+                <td><input type="number" class="amount" step="0.01" placeholder="0.00" oninput="calculateTotal()"></td>
+            </tr>
+            <tr>
+                <td><input type="date"></td>
+                <td>
+                    <select>
+                        <option value="">Selecione uma categoria...</option>
+                        <option value="curriculo">Currículo</option>
+                        <option value="rapazes">Rapazes</option>
+                        <option value="mocas">Moças</option>
+                        <option value="escola_dominical">Escola Dominical</option>
+                        <option value="primaria">Primária</option>
+                        <option value="quorum_elderes">Quórum de Elderes</option>
+                        <option value="sociedade_socorro">Sociedade de Socorro</option>
+                        <option value="fsy">FSY</option>
+                        <option value="sumo_sacerdotes">Grupo de Sumo Sacerdotes</option>
+                        <option value="jovens_adultos">Jovens Adultos</option>
+                        <option value="administracao">Administração</option>
+                        <option value="centro_distribuicao">Custos com o Centro de Distribuição</option>
+                        <option value="varios">Vários / Outras</option>
+                    </select>
+                </td>
+                <td><input type="number" class="amount" step="0.01" placeholder="0.00" oninput="calculateTotal()"></td>
+            </tr>
+            <tr>
+                <td><input type="date"></td>
+                <td>
+                    <select>
+                        <option value="">Selecione uma categoria...</option>
+                        <option value="curriculo">Currículo</option>
+                        <option value="rapazes">Rapazes</option>
+                        <option value="mocas">Moças</option>
+                        <option value="escola_dominical">Escola Dominical</option>
+                        <option value="primaria">Primária</option>
+                        <option value="quorum_elderes">Quórum de Elderes</option>
+                        <option value="sociedade_socorro">Sociedade de Socorro</option>
+                        <option value="fsy">FSY</option>
+                        <option value="sumo_sacerdotes">Grupo de Sumo Sacerdotes</option>
+                        <option value="jovens_adultos">Jovens Adultos</option>
+                        <option value="administracao">Administração</option>
+                        <option value="centro_distribuicao">Custos com o Centro de Distribuição</option>
+                        <option value="varios">Vários / Outras</option>
+                    </select>
+                </td>
+                <td><input type="number" class="amount" step="0.01" placeholder="0.00" oninput="calculateTotal()"></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="total-row">Total:</td>
+                <td id="total-amount">R$ 0.00</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="notes">
+        <p>Um formulário de despesas semelhante a este deve ser usado para cada despesa, incluindo um local para a assinatura do líder da organização, o nome da pessoa a quem o dinheiro será pago, a descrição da despesa, a categoria do orçamento ou da organização envolvida, a quantia da despesa, o imposto sobre a venda (se aplicável) e qualquer outra informação necessária.</p>
+        <p>Se possível, é nossa preferência que os documentos originais de comprovação da despesa sejam anexados, o que pode incluir recibos de venda, contas ou notas fiscais.</p>
+    </div>
+
+    <div class="section-title">Para Uso Exclusivo do Secretário</div>
+    <div class="row">
+        <div class="col">
+            <label>Assinatura de Presidente do ramo (Opcional)</label>
+            <input type="text" placeholder="Assinatura">
+        </div>
+        <div class="col">
+            <label>Data</label>
+            <input type="date">
+        </div>
+    </div>
+
+    <div class="scissors"></div>
+
+    <div class="section-title">BRZ CITIBANK DTA (Dados Bancários)</div>
+    <div class="notes" style="text-align: center; font-weight: bold; color: darkred;">
+        Por motivo de segurança, não envie este formulário eletronicamente quando a informação da TEF estiver incluída.
+    </div>
+    
+    <div class="row">
+        <div class="col">
+            <label>Nome do Fornecedor</label>
+            <input type="text">
+        </div>
+        <div class="col">
+            <label>CPF ou CNPJ do Fornecedor (11-14 números)</label>
+            <input type="text" maxlength="18">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Nome do Banco</label>
+            <input type="text">
+        </div>
+        <div class="col">
+            <label>Número da Agência (4 Números)</label>
+            <input type="text" maxlength="6">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <label>Tipo de Conta</label>
+            <select>
+                <option value="">Selecione...</option>
+                <option value="corrente">Conta Corrente</option>
+                <option value="poupanca">Conta Poupança</option>
+            </select>
+        </div>
+        <div class="col">
+            <label>Número da Conta (5-14 Números)</label>
+            <input type="text">
+        </div>
+    </div>
+
+    <button class="btn-print" onclick="window.print()">Gerar PDF / Imprimir</button>
+
+</div>
+
+<script>
+    // Função para calcular o total automaticamente
+    function calculateTotal() {
+        let total = 0;
+        const amounts = document.querySelectorAll('.amount');
+        amounts.forEach(input => {
+            const value = parseFloat(input.value);
+            if (!isNaN(value)) {
+                total += value;
+            }
+        });
+        document.getElementById('total-amount').innerText = 'R$ ' + total.toFixed(2);
+    }
+</script>
+
+</body>
+</html>
